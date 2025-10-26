@@ -1,0 +1,26 @@
+services:
+  ldap:
+    environment:
+      LDAP_ORGANISATION: "msdAsd"
+      LDAP_DOMAIN: "ldap.asd.msd.localhost"
+      LDAP_ADMIN_PASSWORD: "shouldntMatter"
+      LDAP_LOG_LEVEL: "320"
+      LDAP_TLS: "false"
+    networks:
+      backend:
+        aliases:
+          - ldap.asd.msd.localhost
+    healthcheck:
+      test: ["CMD-SHELL",
+             "ldapsearch -x -H ldap://localhost:389 \
+              -D cn=admin,dc=ldap,dc=asd,dc=msd,dc=localhost \
+              -w ${LDAP_ADMIN_PASSWORD:-shouldntMatter} \
+              -b dc=ldap,dc=asd,dc=msd,dc=localhost >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  notes-app-server:
+    depends_on:
+      ldap:
+        condition: service_healthy
